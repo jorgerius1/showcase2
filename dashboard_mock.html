@@ -1,0 +1,70 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Affiliate Dashboard — Showcases</title>
+<link rel="stylesheet" href="theme.css">
+<style>
+.table{width:100%;border-collapse:separate;border-spacing:0 8px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.row h4{margin:0}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--line);font-weight:900;font-size:12px}
+.kit{display:flex;gap:8px;flex-wrap:wrap}
+.input{padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px;width:100%}
+.flex{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<main class="container">
+  <section class="hero">
+    <h1>My Showcases</h1>
+    <p>Create, edit, and share your curated lists. Each showcase has a short link and tracks clicks & sales.</p>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <div class="flex">
+      <input class="input" placeholder="New showcase title (e.g., Top Blondes)" id="newTitle">
+      <button class="btn primary" id="createBtn">Create Showcase</button>
+    </div>
+  </section>
+
+  <section style="margin-top:16px">
+    <div id="list"></div>
+  </section>
+</main>
+<footer>© <span id="yr"></span> FANS.LA — All rights reserved</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+const list = document.getElementById('list');
+
+let showcases = [
+  {id:'1', title:'Top Blondes', slug:'top-blondes', models:6, public:true, updated:'3h ago', short:'https://sc.fans.la/john/top'},
+  {id:'2', title:'My Daily Picks', slug:'daily', models:4, public:true, updated:'1d ago', short:'https://sc.fans.la/john/daily'},
+  {id:'3', title:'Latinas of the Week', slug:'latinas', models:7, public:false, updated:'5h ago', short:'https://sc.fans.la/john/latinas'}
+];
+
+function render(){
+  list.innerHTML = showcases.map(x => `
+    <div class="row">
+      <div><h4>${x.title}</h4><div class="muted">/${x.slug} · ${x.models} models · Updated ${x.updated}</div></div>
+      <div>${x.public?'<span class="badge">Public</span>':'<span class="badge">Private</span>'}</div>
+      <div class="kit"><a class="btn" href="#">Edit</a><a class="btn" href="#">Add Models</a></div>
+      <div class="kit"><input class="input" value="${x.short}" readonly><button class="btn">Copy</button></div>
+    </div>
+  `).join('');
+}
+render();
+
+document.getElementById('createBtn').addEventListener('click', ()=>{
+  const t = document.getElementById('newTitle').value.trim();
+  if(!t) return alert('Enter a title');
+  const slug = t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  showcases.unshift({id:String(Date.now()), title:t, slug, models:0, public:false, updated:'now', short:`https://sc.fans.la/john/${slug}`});
+  document.getElementById('newTitle').value='';
+  render();
+});
+</script>
+</body>
+</html>

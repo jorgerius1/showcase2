@@ -1,0 +1,94 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FANS.LA — Showcase</title>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main class="container">
+  <section class="hero">
+    <h1 id="title">Showcase</h1>
+    <p id="subtitle">Curated by <span id="ref"></span> — updated dynamically.</p>
+    <div class="tabs" id="chips">
+      <a class="tab active" href="#" data-chip="featured">Featured</a>
+      <a class="tab" href="#" data-chip="new">New</a>
+      <a class="tab" href="#" data-chip="pinned">Pinned</a>
+    </div>
+  </section>
+
+  <section id="sk">
+    <div class="grid">
+      <article class="card-item skeleton"><div class="media-4x5"></div><div class="line"></div></article>
+      <article class="card-item skeleton"><div class="media-4x5"></div><div class="line"></div></article>
+      <article class="card-item skeleton"><div class="media-4x5"></div><div class="line"></div></article>
+      <article class="card-item skeleton"><div class="media-4x5"></div><div class="line"></div></article>
+    </div>
+  </section>
+
+  <section id="grid" style="display:none">
+    <div class="grid" id="gridInner"></div>
+  </section>
+
+  <section id="empty" style="display:none">
+    <div class="hero"><h3>No models yet</h3><p class="muted">This list is empty or scheduled for later.</p></div>
+  </section>
+</main>
+<footer>© <span id="yr"></span> FANS.LA — All rights reserved</footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+function parsePath(){
+  const seg = location.pathname.split('/').filter(Boolean);
+  const res = { ref: seg[0] || 'demo', listSlug: null };
+  const i = seg.indexOf('l');
+  if(i>=0 && seg[i+1]) res.listSlug = seg[i+1];
+  return res;
+}
+
+(async function(){
+  const {ref, listSlug} = parsePath();
+  const url = listSlug ? `/public/${ref}/l/${listSlug}` : `/public/${ref}`;
+  document.getElementById('ref').textContent = ref;
+  let data;
+  try{
+    const r = await fetch(url, {headers:{'Cache-Control':'no-cache'}});
+    if(!r.ok) throw new Error('fallback');
+    data = await r.json();
+  }catch{
+    data = {
+      ref, list:{name:"Today's Picks", slug:listSlug||"today"},
+      items:[
+        {handle:"valentina", name:"Valentina", avatar:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1200&auto=format&fit=crop",
+         href:`https://dev.fans.la/model/valentina?aff=${encodeURIComponent(ref)}&click=demo`},
+        {handle:"sofia", name:"Sofia", avatar:"https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1200&auto=format&fit=crop",
+         href:`https://dev.fans.la/model/sofia?aff=${encodeURIComponent(ref)}&click=demo`}
+      ]
+    };
+  }
+  document.getElementById('title').textContent = data.list?.name || 'Showcase';
+  const sk = document.getElementById('sk'), grid = document.getElementById('grid'),
+        empty = document.getElementById('empty'), inner = document.getElementById('gridInner');
+
+  if(!data.items || !data.items.length){ sk.style.display='none'; grid.style.display='none'; empty.style.display='block'; return; }
+
+  inner.innerHTML = data.items.map(it => `
+    <article class="card-item">
+      <div class="media-4x5"><img src="\${it.avatar}" alt="@\${it.handle}" loading="lazy" decoding="async" onerror="this.style.opacity=.2"></div>
+      <div class="meta"><a class="handle" target="_blank" href="\${it.href}">@\${it.handle}</a><span class="muted">View</span></div>
+    </article>
+  `).join('');
+
+  sk.style.display='none'; grid.style.display='block'; empty.style.display='none';
+})();
+
+document.getElementById('chips').addEventListener('click', (e)=>{
+  const a = e.target.closest('.tab'); if(!a) return; e.preventDefault();
+  document.querySelectorAll('#chips .tab').forEach(t=>t.classList.remove('active'));
+  a.classList.add('active');
+});
+</script>
+</body>
+</html>
